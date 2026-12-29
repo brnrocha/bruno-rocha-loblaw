@@ -2,7 +2,7 @@
 
 A record of what was decided, why, what was checked and what is still open. Related documents: [Requirements](Requirements.md), [Solution Design](Solution-Design.md), [Implementation Plan](implementation-plan.md).
 
-**Current status (2026-12-28):** Phases 1 and 2 complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 3 is waiting for approval.
+**Current status (2026-12-28):** Phases 1 to 3 complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 4 is waiting for approval.
 
 **Keeping it current:** update this file at the end of each phase. Record only results that were observed, including failures. If a decision changes, add a new entry that names the one it replaces.
 
@@ -78,7 +78,7 @@ This replaces the desktop result in V-8. Checked in Chromium against the develop
 | V-17 | Build, type check and lint | All exit with code 0 |
 | V-18 | Browser console | No errors or warnings |
 
-Batches of 8 are checked in Phase 2 below. The banner position is not built yet, and Phase 3 will check it.
+Batches of 8 are checked in Phase 2 below. The banner position is checked in Phase 3 below.
 
 ### Phase 2, 2026-12-28
 
@@ -99,7 +99,23 @@ Checked in Chromium against the production build and the live API, except where 
 | V-29 | Keyboard | Tab reaches the filter with a visible outline, and the arrow keys change it |
 | V-30 | Filter while products load | Disabled |
 
-### Phases 3 and 4
+### Phase 3, 2026-12-28
+
+A component registry was considered again at the author's suggestion. The `switch` stays (J-6), because it passes each component its exact properties without casts and reports a missing type.
+
+V-33 to V-36 were checked in Chromium against the production build and the live API. V-37 used the development server.
+
+| ID | Check | Result |
+| -- | ----- | ------ |
+| V-31 | Placement test | Failed 4 of 5 cases against a stub, as intended. All 5 pass with the implementation |
+| V-32 | Build, type check and lint. Then the type check with one `case` removed | All exit with code 0. Without the `case`, the type check fails with TS2366 |
+| V-33 | Banner at 375, 639, 640, 1023, 1024 and 1440px | Full width, after product 2, 2, 4, 4, 8 and 8. No horizontal scroll |
+| V-34 | Scrolling to the end at each of those widths | Always one banner, and it does not move as batches load |
+| V-35 | Resizing across both breakpoints in both directions | The banner moves to the correct row each time, and existing elements are kept |
+| V-36 | Every category at 1024, 640 and 375px | The banner follows row 2. It is absent only for men's clothing and Jewelry at 1024px, which have one row (D-5). No further product requests |
+| V-37 | Changing only `rich-content.ts`: row 1, 3 and 99, then a section header | After product 4, after product 12, absent, then a section header after product 8. No other source file changed, and the original was restored |
+
+### Phase 4
 
 Not started. Add a dated section for each phase, with the result of every verification step in the plan.
 
@@ -120,5 +136,5 @@ Not started. Add a dated section for each phase, with the result of every verifi
 | O-2 | The wireframe shows "Continue loading products" below the grid, but the design does not mention it | Show the text in the element that triggers loading (Phase 2) | Closed, done in Phase 2 |
 | O-3 | The assignment PDF is in the project folder but not in Git | Decide whether it should be in the shared repository | Needs the author |
 | O-4 | Cloudflare may block some automated API requests | Browser fetching reduces the risk, and the error state with Retry covers it | Monitor during testing |
-| O-5 | URL updates, the scroll observer and reading `--columns` have not been tried in a browser | URL updates and the observer passed in Phase 2. Phase 3 covers `--columns` | Partly closed |
+| O-5 | URL updates, the scroll observer and reading `--columns` have not been tried in a browser | URL updates and the observer passed in Phase 2. Reading `--columns` passed in Phase 3 | Closed |
 | O-6 | The scaffold installed Tailwind, but J-8 chose CSS Modules | Tailwind removed on 2026-12-28, as approved by the author. J-8 stands | Closed |

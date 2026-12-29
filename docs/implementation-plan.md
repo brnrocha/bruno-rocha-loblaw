@@ -1,6 +1,6 @@
 # Product Listing Page: Implementation Plan
 
-- **Status:** Phases 1 and 2 complete, Phase 3 awaiting approval
+- **Status:** Phases 1 to 3 complete, Phase 4 awaiting approval
 - **Goal:** Build the product listing page in four phases, each leaving a working, demonstrable app.
 - **Requirements:** [Requirements.md](Requirements.md) (source of all FR, NFR, DR and D IDs)
 - **Design:** [Solution-Design.md](Solution-Design.md) (component boundaries, placement algorithm, state ownership)
@@ -149,8 +149,8 @@ Work through the phases in order. A phase is finished when every verification st
 **Create:** `config/rich-content.ts`, `lib/grid-items.ts`, `lib/grid-items.test.ts`, `hooks/useColumns.ts`, and `RichContentRenderer`, `PromoBanner` and `SectionHeader` in `components/`.
 **Modify:** `ProductGrid`.
 
-- [ ] Add the `RichContent` type and default configuration exactly as written in section 4 of the design.
-- [ ] Define the placement interface in `lib/grid-items.ts`. Use `import type` for its imports, so Node can run the test directly.
+- [x] Add the `RichContent` type and default configuration exactly as written in section 4 of the design.
+- [x] Define the placement interface in `lib/grid-items.ts`. Use `import type` for its imports, so Node can run the test directly.
 
   ```ts
   type GridItem =
@@ -161,7 +161,7 @@ Work through the phases in order. A phase is finished when every verification st
   ): GridItem[];
   ```
 
-- [ ] Write the test first and watch it fail. With one banner at `afterRow: 2`:
+- [x] Write the test first and watch it fail. With one banner at `afterRow: 2`:
 
   | Products | Columns | Expected banner position |
   | -------- | ------- | ------------------------ |
@@ -172,19 +172,19 @@ Work through the phases in order. A phase is finished when every verification st
   | 4 | 4 | Not present (D-5) |
 
   Every case also asserts that all products remain, in their original order.
-- [ ] Implement `buildGridItems` until the test passes.
-- [ ] `useColumns()` reads `--columns` with `useSyncExternalStore` and listens for window resizes.
-- [ ] `RichContentRenderer` uses an exhaustive `switch` on `type`. `ProductGrid` renders the items with stable keys that cannot collide between products and content.
+- [x] Implement `buildGridItems` until the test passes.
+- [x] `useColumns()` reads `--columns` with `useSyncExternalStore` and listens for window resizes.
+- [x] `RichContentRenderer` uses an exhaustive `switch` on `type`. `ProductGrid` renders the items with stable keys that cannot collide between products and content.
 
 **Not in this phase:** remote configuration, content targeted by category, more than two types.
 
 ### Acceptance criteria
 
-- [ ] The banner spans every column and follows row 2: after 8, 4 or 2 products. Later rows continue below it.
-- [ ] Changing only `afterRow` moves the banner. Changing only the configuration entry swaps it for a section header.
-- [ ] After any mix of resizing, filtering and scrolling, the banner appears at most once, in the right place.
-- [ ] The placement test passes.
-- [ ] A type missing from the `switch` fails the type check.
+- [x] The banner spans every column and follows row 2: after 8, 4 or 2 products. Later rows continue below it.
+- [x] Changing only `afterRow` moves the banner. Changing only the configuration entry swaps it for a section header.
+- [x] After any mix of resizing, filtering and scrolling, the banner appears at most once, in the right place.
+- [x] The placement test passes.
+- [x] A type missing from the `switch` fails the type check.
 
 ### Verification steps
 

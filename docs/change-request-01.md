@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-28
 - **Requested by:** the author, after reviewing Phase 1
-- **Status:** Grid and batch size implemented and checked. The banner change is documented for Phase 3.
+- **Status:** Implemented and checked.
 
 ## Request
 
@@ -50,4 +50,4 @@ The technical reasoning and alternatives are in the [journal](development-journa
 | Products shown | All 20 |
 | Build, type check and lint | Pass |
 
-Batches of 8 were checked in Phase 2 (V-20 in the journal). **Still to check:** the banner position in Phase 3.
+Batches of 8 were checked in Phase 2 (V-20 in the journal). The banner position was checked in Phase 3 (V-33 and V-36).
