@@ -1,6 +1,6 @@
 # Product Listing Page: Implementation Plan
 
-- **Status:** Phase 1 complete, Phase 2 awaiting approval
+- **Status:** Phases 1 and 2 complete, Phase 3 awaiting approval
 - **Goal:** Build the product listing page in four phases, each leaving a working, demonstrable app.
 - **Requirements:** [Requirements.md](Requirements.md) (source of all FR, NFR, DR and D IDs)
 - **Design:** [Solution-Design.md](Solution-Design.md) (component boundaries, placement algorithm, state ownership)
@@ -100,21 +100,22 @@ Work through the phases in order. A phase is finished when every verification st
 **Create:** `components/CategoryFilter.tsx` and `components/InfiniteProducts.tsx`, with CSS Modules where needed.
 **Modify:** `app/page.tsx` (Suspense boundary) and `ProductListing`.
 
-- [ ] `CategoryFilter` is a labelled native `<select>`, disabled until products load. Its options come from the loaded products.
-- [ ] `ProductListing` reads `category` with `useSearchParams` and changes it with `window.history.pushState`. "All categories" removes the parameter, and an unknown value is treated as "All categories".
-- [ ] Wrap `ProductListing` in `<Suspense>` in `app/page.tsx`.
-- [ ] `InfiniteProducts` receives the filtered products and is given `key={category}`. It starts at 8 and adds up to 8 when the element below the grid comes within 200px of the viewport.
-- [ ] Re-create the `IntersectionObserver` after each batch, and render its target only while more products remain. The target shows "Continue loading products", as in the wireframe.
+- [x] `CategoryFilter` is a labelled native `<select>`, disabled until products load. Its options come from the loaded products.
+- [x] `ProductListing` reads `category` with `useSearchParams` and changes it with `window.history.pushState`. "All categories" removes the parameter, and an unknown value is treated as "All categories".
+- [x] Wrap `ProductListing` in `<Suspense>` in `app/page.tsx`.
+- [x] `InfiniteProducts` receives the filtered products and is given `key={category}`. It starts at 8 and adds up to 8 when the element below the grid comes within 200px of the viewport.
+- [x] Re-create the `IntersectionObserver` after each batch, and render its target only while more products remain. The target shows "Continue loading products", as in the wireframe.
+- [x] `ProductListing` shows "No products found." as plain text when nothing matches. Added at the author's request; Phase 4 styles it.
 
 **Not in this phase:** rich content, preserving scroll depth, multiple filters.
 
 ### Acceptance criteria
 
-- [ ] Each category shows only its own products: electronics 6, women's clothing 6, men's clothing 4, Jewelry 4.
-- [ ] Clearing the filter restores the full list. Neither action reloads the page.
-- [ ] Scrolling the full list shows 8, 16 and then 20 unique products, then stops.
-- [ ] Reload, a shared link, Back and Forward all restore the category.
-- [ ] Filtering and scrolling send no further product requests.
+- [x] Each category shows only its own products: electronics 6, women's clothing 6, men's clothing 4, Jewelry 4.
+- [x] Clearing the filter restores the full list. Neither action reloads the page.
+- [x] Scrolling the full list shows 8, 16 and then 20 unique products, then stops.
+- [x] Reload, a shared link, Back and Forward all restore the category.
+- [x] Filtering and scrolling send no further product requests.
 
 ### Verification steps
 

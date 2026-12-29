@@ -2,7 +2,7 @@
 
 A record of what was decided, why, what was checked and what is still open. Related documents: [Requirements](Requirements.md), [Solution Design](Solution-Design.md), [Implementation Plan](implementation-plan.md).
 
-**Current status (2026-12-28):** Phase 1 complete, and updated by [change request 01](change-request-01.md) (4 desktop columns). Phase 2 is waiting for approval.
+**Current status (2026-12-28):** Phases 1 and 2 complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 3 is waiting for approval.
 
 **Keeping it current:** update this file at the end of each phase. Record only results that were observed, including failures. If a decision changes, add a new entry that names the one it replaces.
 
@@ -78,9 +78,28 @@ This replaces the desktop result in V-8. Checked in Chromium against the develop
 | V-17 | Build, type check and lint | All exit with code 0 |
 | V-18 | Browser console | No errors or warnings |
 
-Batches of 8 and the banner position are not built yet. Phases 2 and 3 will check them.
+Batches of 8 are checked in Phase 2 below. The banner position is not built yet, and Phase 3 will check it.
 
-### Phases 2 to 4
+### Phase 2, 2026-12-28
+
+Checked in Chromium against the production build and the live API, except where noted.
+
+| ID | Check | Result |
+| -- | ----- | ------ |
+| V-19 | Build, type check and lint | All exit with code 0 |
+| V-20 | Scrolling the full list at 375, 800 and 1280px | 8, 16, then 20 products, all different. The loading text then disappears |
+| V-21 | Tall window (1440 × 2000) | All 20 load without scrolling, so loading does not stall |
+| V-22 | Each category | Electronics 6, women's clothing 6, men's clothing 4, Jewelry 4, with no loading text |
+| V-23 | Changing category after scrolling, then clearing | The list restarts at 8 products |
+| V-24 | Back, Forward, reload and direct links | The list and the selected option match the URL. An unknown category shows all products |
+| V-25 | Product requests while scrolling and filtering | One request in total, with no page reload |
+| V-26 | Observer cleanup, using an instrumented `IntersectionObserver` | One active observer while more products remain, and none at the end of the list or in small categories. Still one after six quick category changes |
+| V-27 | Grid updates while scrolling | Two, adding 8 and then 4 products. No existing tile is removed or re-created |
+| V-28 | Empty result (simulated) | First **failed**: the page was blank below the filter. It now shows "No products found." |
+| V-29 | Keyboard | Tab reaches the filter with a visible outline, and the arrow keys change it |
+| V-30 | Filter while products load | Disabled |
+
+### Phases 3 and 4
 
 Not started. Add a dated section for each phase, with the result of every verification step in the plan.
 
@@ -91,14 +110,15 @@ Not started. Add a dated section for each phase, with the result of every verifi
 | 2026-12-28 | The placement test would have broken the production build (V-6) | Compiler setting added to Phase 1 |
 | 2026-12-28 | The Next.js default `tsconfig.json` turns strict checking off | `strict: true` made a constraint for every phase |
 | 2026-12-28 | Tall images stretched their boxes, so tiles in a row did not line up (V-14) | `min-height: 0` added to the image box |
+| 2026-12-28 | An empty result left the page blank below the filter (V-28) | Plain "No products found." message added in Phase 2 instead of Phase 4 |
 
 ## 5. Open issues
 
 | ID | Issue | Proposed action | Status |
 | -- | ----- | --------------- | ------ |
 | O-1 | The assignment requires a continuous, unedited video of the session, from planning to demonstration. The requirements document does not list it | Add it as a delivery requirement, and confirm the recording is running | Needs the author |
-| O-2 | The wireframe shows "Continue loading products" below the grid, but the design does not mention it | Show the text in the element that triggers loading (Phase 2) | Included in the plan, awaiting review |
+| O-2 | The wireframe shows "Continue loading products" below the grid, but the design does not mention it | Show the text in the element that triggers loading (Phase 2) | Closed, done in Phase 2 |
 | O-3 | The assignment PDF is in the project folder but not in Git | Decide whether it should be in the shared repository | Needs the author |
 | O-4 | Cloudflare may block some automated API requests | Browser fetching reduces the risk, and the error state with Retry covers it | Monitor during testing |
-| O-5 | URL updates, the scroll observer and reading `--columns` have not been tried in a browser | Covered by Phase 2 and Phase 3 verification | Open |
+| O-5 | URL updates, the scroll observer and reading `--columns` have not been tried in a browser | URL updates and the observer passed in Phase 2. Phase 3 covers `--columns` | Partly closed |
 | O-6 | The scaffold installed Tailwind, but J-8 chose CSS Modules | Tailwind removed on 2026-12-28, as approved by the author. J-8 stands | Closed |

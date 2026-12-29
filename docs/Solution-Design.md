@@ -1,6 +1,6 @@
 # Product Listing Page: Solution Design
 
-- **Status:** Design approved, Phase 1 implemented
+- **Status:** Design approved, Phases 1 and 2 implemented
 - **Requirements:** [Requirements.md](Requirements.md) (IDs such as FR-007 and D-5 refer to that file)
 - **Stack:** Next.js App Router, React, TypeScript, CSS Modules, native Fetch API
 

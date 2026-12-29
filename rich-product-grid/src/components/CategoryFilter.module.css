@@ -1,0 +1,23 @@
+.filter {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 20rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.select:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
