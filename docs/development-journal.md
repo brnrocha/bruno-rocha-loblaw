@@ -2,7 +2,7 @@
 
 A record of what was decided, why, what was checked and what is still open. Related documents: [Requirements](Requirements.md), [Solution Design](Solution-Design.md), [Implementation Plan](implementation-plan.md).
 
-**Current status (2026-12-28):** Phases 1 to 3 complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 4 is waiting for approval.
+**Current status (2026-12-28):** All four phases complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 4 is waiting for approval, and the demonstration has not been rehearsed.
 
 **Keeping it current:** update this file at the end of each phase. Record only results that were observed, including failures. If a decision changes, add a new entry that names the one it replaces.
 
@@ -115,9 +115,21 @@ V-33 to V-36 were checked in Chromium against the production build and the live 
 | V-36 | Every category at 1024, 640 and 375px | The banner follows row 2. It is absent only for men's clothing and Jewelry at 1024px, which have one row (D-5). No further product requests |
 | V-37 | Changing only `rich-content.ts`: row 1, 3 and 99, then a section header | After product 4, after product 12, absent, then a section header after product 8. No other source file changed, and the original was restored |
 
-### Phase 4
+### Phase 4, 2026-12-28
 
-Not started. Add a dated section for each phase, with the result of every verification step in the plan.
+V-38 to V-44 were checked in Chromium against the production build. Loading, error, timeout and empty responses were simulated.
+
+| ID | Check | Result |
+| -- | ----- | ------ |
+| V-38 | Loading at 375, 800 and 1280px | 8 skeleton tiles in 1, 2 and 4 columns. The grid does not shift when products arrive |
+| V-39 | Error, then Retry | Error message with Retry. Retry shows the skeletons, then the products, without a page reload. A second failure shows the error again |
+| V-40 | Request that never finishes | The error state appears after about 10 seconds |
+| V-41 | Empty response | "No products found" |
+| V-42 | Keyboard | Tab reached the filter, Retry and the first 8 Add to Cart buttons, each with a visible outline. Enter activates Retry |
+| V-43 | Phase 2 and 3 checks repeated at six widths | Batches of 8, 16 and 20, one banner in the correct row, working filter and Back, no extra requests, no horizontal scroll |
+| V-44 | Browser console during normal use | No errors or warnings |
+| V-45 | README steps in a clean copy of the files | Install, test, build, lint and start work. The type check first **failed** because the Next.js types did not exist before a build. It passes after the fix |
+| V-46 | Search for credentials, personal information and build output | None found in the files to be shared. The assignment PDF is not in Git (O-3) |
 
 ## 4. Issues found and resolved
 
@@ -127,6 +139,7 @@ Not started. Add a dated section for each phase, with the result of every verifi
 | 2026-12-28 | The Next.js default `tsconfig.json` turns strict checking off | `strict: true` made a constraint for every phase |
 | 2026-12-28 | Tall images stretched their boxes, so tiles in a row did not line up (V-14) | `min-height: 0` added to the image box |
 | 2026-12-28 | An empty result left the page blank below the filter (V-28) | Plain "No products found." message added in Phase 2 instead of Phase 4 |
+| 2026-12-28 | `npm run typecheck` failed in a new copy until the first build (V-45) | The script now runs `next typegen` first |
 
 ## 5. Open issues
 

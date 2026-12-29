@@ -3,7 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import { useProducts } from "@/hooks/useProducts";
 import { CategoryFilter } from "./CategoryFilter";
+import { EmptyState } from "./EmptyState";
+import { ErrorState } from "./ErrorState";
 import { InfiniteProducts } from "./InfiniteProducts";
+import { ProductGridSkeleton } from "./ProductGridSkeleton";
 
 function selectCategory(category: string) {
   const params = new URLSearchParams(window.location.search);
@@ -18,6 +21,16 @@ function selectCategory(category: string) {
     null,
     "",
     query ? `?${query}` : window.location.pathname,
+  );
+}
+
+/** Matches the loading state, so the page does not shift when it takes over. */
+export function ProductListingFallback() {
+  return (
+    <>
+      <CategoryFilter categories={[]} selected="" disabled onChange={() => {}} />
+      <ProductGridSkeleton />
+    </>
   );
 }
 
@@ -41,13 +54,9 @@ export function ProductListing() {
         disabled={state.status !== "ready"}
         onChange={selectCategory}
       />
-      {state.status === "loading" && <p role="status">Loading products…</p>}
-      {state.status === "error" && (
-        <p role="alert">Products could not be loaded.</p>
-      )}
-      {state.status === "ready" && matching.length === 0 && (
-        <p role="status">No products found.</p>
-      )}
+      {state.status === "loading" && <ProductGridSkeleton />}
+      {state.status === "error" && <ErrorState onRetry={state.retry} />}
+      {state.status === "ready" && matching.length === 0 && <EmptyState />}
       {state.status === "ready" && matching.length > 0 && (
         // The key resets the list to its first batch when the category changes.
         <InfiniteProducts key={selected} products={matching} />

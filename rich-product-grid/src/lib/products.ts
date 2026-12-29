@@ -8,6 +8,7 @@ export type Product = {
 };
 
 const PRODUCTS_URL = "https://fakestoreapi.com/products";
+const TIMEOUT_MS = 10_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -35,7 +36,9 @@ export function parseProducts(data: unknown): Product[] {
 }
 
 export async function fetchProducts(signal: AbortSignal): Promise<Product[]> {
-  const response = await fetch(PRODUCTS_URL, { signal });
+  const response = await fetch(PRODUCTS_URL, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+  });
   if (!response.ok) {
     throw new Error(`Products request failed with status ${response.status}`);
   }

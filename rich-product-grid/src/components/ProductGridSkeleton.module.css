@@ -1,0 +1,29 @@
+.tile .block {
+  border-radius: 0.25rem;
+  background: #dfe3ea;
+}
+
+.title {
+  height: 2.8rem;
+}
+
+.price {
+  width: 40%;
+  height: 3rem;
+}
+
+.button {
+  height: 2.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    animation: pulse 1.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
