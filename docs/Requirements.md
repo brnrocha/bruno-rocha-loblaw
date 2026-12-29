@@ -13,11 +13,11 @@ IDs are stable: they are never renumbered or reused.
 
 | ID     | Requirement                            | Acceptance criteria                                                                                        |
 | ------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| FR-001 | Responsive product grid                | 3 columns on desktop, 2 on tablet, 1 on mobile. No horizontal scroll at 375px.                             |
+| FR-001 | Responsive product grid                | 4 columns on desktop, 2 on tablet, 1 on mobile. No horizontal scroll at 375px.                             |
 | FR-002 | Reusable product tile                  | Shows image, title, price, customer rating and an Add to Cart button. The button changes no cart state.    |
 | FR-003 | Category filter                        | Selecting a category shows only its products, without a page refresh.                                      |
 | FR-004 | Clear filter                           | Choosing "All categories" restores the full list, without a page refresh.                                  |
-| FR-005 | Infinite scroll                        | 6 products show first. Nearing the end of the list reveals up to 6 more.                                   |
+| FR-005 | Infinite scroll                        | 8 products show first. Nearing the end of the list reveals up to 8 more.                                   |
 | FR-006 | No duplicates, clear stop              | Each product ID appears once. Loading stops when all matching products are shown.                          |
 | FR-007 | Full-width rich content in the grid    | A promotional banner spans every column and appears after product row 2, with later product rows below it. |
 | FR-008 | Configuration-driven type and row      | Editing only the local configuration changes a component's type or row. No grid code changes.              |
@@ -41,7 +41,7 @@ IDs are stable: they are never renumbered or reused.
 | NFR-002 | Extensible rich content               | A new type needs only its component, its type definition and its registration.                                             |
 | NFR-003 | Maintainable components               | Data fetching, rich content placement and tile display are separate.                                                       |
 | NFR-004 | Efficient fetching and rendering      | Scrolling and filtering do not refetch products already loaded.                                                            |
-| NFR-005 | Simple, usable design                 | Follows the assignment wireframe, except for the column count (see D-1). The filter and buttons work by keyboard.          |
+| NFR-005 | Simple, usable design                 | Follows the assignment wireframe. The filter and buttons work by keyboard.          |
 | NFR-006 | Placement test (approved enhancement) | One small automated test covers rich content placement: different column counts, an incomplete last row, and too few rows. |
 
 ## 3. Delivery requirements
@@ -55,12 +55,14 @@ IDs are stable: they are never renumbered or reused.
 
 | ID  | Decision                                                     | Reason                                                                                                       |
 | --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| D-1 | Desktop uses 3 columns, not the 4 in the wireframe.          | The smallest category has 4 products, so every category reaches row 2 and the banner always has a place.     |
-| D-2 | A "row" is a visual row at the current column count.         | The banner follows row 2 on every screen size: after 6 products on desktop, 4 on tablet and 2 on mobile.     |
-| D-3 | Batches contain 6 products.                                  | 6 divides evenly by 3, 2 and 1, so rows stay complete while scrolling. The full list loads as 6, 6, 6 and 2. |
-| D-4 | An incomplete last row counts as a row.                      | On desktop, a 4-product category has rows of 3 and 1, with the banner after the second.                      |
+| D-1 | **Replaced by D-7.** Desktop uses 3 columns, not the 4 in the wireframe.          | The smallest category has 4 products, so every category reaches row 2 and the banner always has a place.     |
+| D-2 | A "row" is a visual row at the current column count.         | The banner follows row 2 on every screen size: after 8 products on desktop, 4 on tablet and 2 on mobile.     |
+| D-3 | **Replaced by D-8.** Batches contain 6 products.                                  | 6 divides evenly by 3, 2 and 1, so rows stay complete while scrolling. The full list loads as 6, 6, 6 and 2. |
+| D-4 | An incomplete last row counts as a row.                      | On desktop, a 6-product category has rows of 4 and 2, with the banner after the second.                      |
 | D-5 | Rich content is hidden if its configured row does not exist. | This avoids several items stacking at the end of a short list.                                               |
 | D-6 | Add to Cart is visible but does nothing.                     | The assignment excludes cart functionality.                                                                  |
+| D-7 | Desktop uses 4 columns. Replaces D-1. | Requested in [change request 01](change-request-01.md), and matches the wireframe. On desktop, 4-product categories have one row, so they show no banner (D-5). |
+| D-8 | Batches contain 8 products. Replaces D-3. | 8 divides evenly by 4, 2 and 1, so rows stay complete while scrolling. The full list loads as 8, 8 and 4. |
 
 ## 5. API constraints
 

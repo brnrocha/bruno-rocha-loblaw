@@ -1,6 +1,6 @@
 # Product Listing Page: Solution Design
 
-- **Status:** Design approved, not yet implemented
+- **Status:** Design approved, Phase 1 implemented
 - **Requirements:** [Requirements.md](Requirements.md) (IDs such as FR-007 and D-5 refer to that file)
 - **Stack:** Next.js App Router, React, TypeScript, CSS Modules, native Fetch API
 
@@ -21,7 +21,7 @@ page.tsx                      server: page shell and Suspense boundary
    ├─ ProductGridSkeleton | ErrorState | EmptyState
    └─ InfiniteProducts        key={category}: visible count and scroll observer
       └─ ProductGrid          column count and placement
-         ├─ ProductTile
+         ├─ ProductCard
          └─ RichContentRenderer → PromoBanner | SectionHeader
 ```
 
@@ -34,7 +34,7 @@ page.tsx                      server: page shell and Suspense boundary
 | `buildGridItems`                                                | Pure function that places rich content. Knows nothing about React.     |
 | `useColumns`                                                    | Reads the current column count from CSS.                               |
 | `RichContentRenderer`                                           | Maps a rich content type to its component.                             |
-| `ProductTile`, `CategoryFilter`, `PromoBanner`, `SectionHeader` | Presentational: props in, markup out.                                  |
+| `ProductCard`, `CategoryFilter`, `PromoBanner`, `SectionHeader` | Presentational: props in, markup out.                                  |
 
 `page.tsx` needs the Suspense boundary because `ProductListing` calls `useSearchParams`; without it, the production build fails.
 
@@ -72,8 +72,8 @@ fetch once → filter by category → slice to visible count → group into rows
 
 ### Infinite scroll
 
-- `InfiniteProducts` starts at 6 products and adds up to 6 more each time.
-- `key={category}` remounts it when the category changes, which resets the count to 6 without a synchronizing effect.
+- `InfiniteProducts` starts at 8 products and adds up to 8 more each time.
+- `key={category}` remounts it when the category changes, which resets the count to 8 without a synchronizing effect.
 - An `IntersectionObserver` watches an element below the grid, with a 200px margin so the next batch appears early. The element exists only while more products remain, so loading stops by itself.
 - The observer is re-created after each batch. An observer only reports *changes* in visibility, so on a tall screen where the element never leaves view, loading would otherwise stall.
 - Each batch extends one slice of a list with unique IDs, so scrolling cannot create duplicates.
@@ -108,7 +108,7 @@ Only the banner is active by default. The section header is supported and can be
 ```css
 :root { --columns: 1; }
 @media (min-width: 640px)  { :root { --columns: 2; } }
-@media (min-width: 1024px) { :root { --columns: 3; } }
+@media (min-width: 1024px) { :root { --columns: 4; } }
 
 .grid      { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
 .fullWidth { grid-column: 1 / -1; }
@@ -131,9 +131,9 @@ chunk(products, columns).flatMap((row, i) => [
 
 | Case                                      | Result                                                                    |
 | ----------------------------------------- | ------------------------------------------------------------------------- |
-| Row 2 at 3, 2 or 1 columns                | Banner follows product 6, 4 or 2                                          |
-| 4 products at 3 columns (rows of 3 and 1) | The incomplete second row counts, so the banner follows it (D-4)          |
-| Configured row does not exist             | The item is not shown (D-5)                                               |
+| Row 2 at 4, 2 or 1 columns                | Banner follows product 8, 4 or 2                                          |
+| 6 products at 4 columns (rows of 4 and 2) | The incomplete second row counts, so the banner follows it (D-4)          |
+| Configured row does not exist, such as row 2 with 4 products at 4 columns | The item is not shown (D-5) |
 | More products load by scrolling           | An item appears once its row is visible, and earlier items stay in place  |
 | Screen is resized                         | The item moves to its new position; stable keys avoid recreating it       |
 
@@ -153,7 +153,7 @@ The `switch` is exhaustive, so the compiler reports a missing case. `ProductGrid
 | ------- | --------------- | ------- |
 | Mobile  | Below 640px     | 1       |
 | Tablet  | 640px to 1023px | 2       |
-| Desktop | 1024px and up   | 3       |
+| Desktop | 1024px and up   | 4       |
 
 - `minmax(0, 1fr)` lets columns shrink below their content width, which prevents long titles from causing horizontal scroll at 375px.
 - Images sit in a fixed-ratio box with `object-fit: contain`, so tiles do not jump as images load.
@@ -193,18 +193,19 @@ The `switch` is exhaustive, so the compiler reports a missing case. `ProductGrid
 
 ## 8. Verification
 
-- **Automated:** one test for `buildGridItems` using Node's built-in test runner. It covers 3, 2 and 1 columns, an incomplete last row, and too few rows (NFR-006).
+- **Automated:** one test for `buildGridItems` using Node's built-in test runner. It covers 4, 2 and 1 columns, an incomplete last row, and too few rows (NFR-006).
 - **Build:** type check and production build pass (NFR-001).
 - **Manual, in a browser:**
-  - The banner follows row 2 at each column count, including while resizing.
+  - The banner follows row 2 at each column count, including while resizing. It is absent when there is no row 2.
   - Filter, clear, reload and Back/Forward behave as described.
-  - Scrolling shows 6, 12, 18 and then 20 products, with one products request in the production build.
+  - Scrolling shows 8, 16 and then 20 products, with one products request in the production build.
   - Changing only `afterRow` or `type` in the configuration moves or replaces the content.
   - Each state in section 6 appears, and Retry recovers from an error.
 
 ## 9. Known limitations
 
-- **Batch size and columns are linked.** Batches of 6 fill complete rows at 1, 2 or 3 columns. With 4 columns, a batch would end in an incomplete row and the banner could move as products load, so the batch size would have to change too.
+- **Batch size and columns are linked.** Batches of 8 fill complete rows at 1, 2 or 4 columns. With 3 columns, a batch would end in an incomplete row and the banner could move as products load, so the batch size would have to change too.
 - **Large catalogues need a different approach.** They would require server-side pagination and filtering. Row placement would still work, because it only needs the visible products.
-- **Rich content can end the list.** On desktop, the current categories have only two rows, so the banner is the last item when a category is selected.
-- **Scroll depth is not saved.** Reloading or changing category returns to the first 6 products.
+- **Rich content can end the list.** On desktop, the 6-product categories have only two rows, so the banner is the last item when one is selected.
+- **Small categories have no banner on desktop.** Men's clothing and Jewelry have 4 products, which is one row of 4. The banner still appears on tablet and mobile.
+- **Scroll depth is not saved.** Reloading or changing category returns to the first 8 products.

@@ -2,13 +2,13 @@
 
 A record of what was decided, why, what was checked and what is still open. Related documents: [Requirements](Requirements.md), [Solution Design](Solution-Design.md), [Implementation Plan](implementation-plan.md).
 
-**Current status (2026-12-28):** planning complete, no application code written. Next is Phase 1.
+**Current status (2026-12-28):** Phase 1 complete, and updated by [change request 01](change-request-01.md) (4 desktop columns). Phase 2 is waiting for approval.
 
 **Keeping it current:** update this file at the end of each phase. Record only results that were observed, including failures. If a decision changes, add a new entry that names the one it replaces.
 
 ## 1. Technical decisions
 
-J-1 to J-8 come from the approved design. J-9 to J-11 were made while planning. Product decisions D-1 to D-6 are in the [requirements](Requirements.md#4-decisions).
+J-1 to J-8 come from the approved design. J-9 to J-11 were made while planning, J-12 during setup, J-13 in Phase 1 and J-14 for change request 01. Product decisions D-1 to D-8 are in the [requirements](Requirements.md#4-decisions).
 
 | ID | Decision | Rationale | Alternatives considered | Trade-off accepted |
 | -- | -------- | --------- | ----------------------- | ------------------ |
@@ -20,17 +20,21 @@ J-1 to J-8 come from the approved design. J-9 to J-11 were made while planning. 
 | J-6 | Choose the rich content component with an exhaustive `switch` | The compiler reports a missing type, with no casts | A component registry object | None significant with two types |
 | J-7 | Plain `<img loading="lazy">` | Avoids fetching images through the Next.js server, which could be blocked | `next/image` | Images are not resized or converted |
 | J-8 | CSS Modules and no extra runtime dependencies | Enough for a simple design | Tailwind | More hand-written CSS |
-| J-9 | Set up the project by hand | The folder already contains files, and only a few packages are needed | `create-next-app` | A few configuration files are written manually |
+| J-9 | **Replaced by J-12.** Set up the project by hand | The folder already contains files, and only a few packages are needed | `create-next-app` | A few configuration files are written manually |
 | J-10 | Turn on `strict` and `allowImportingTsExtensions` | Next.js generates `strict: false`. The second setting is needed for the test to run directly in Node (see V-6) | A separate test runner, or excluding tests from the type check | One non-default compiler setting |
 | J-11 | Validate the API response from Phase 1, and add Retry, timeout and styled states in Phase 4 | Bad data should never reach the grid, while presentation can wait | Building all state handling in Phase 1, or all of it in Phase 4 | Loading and error are plain text until Phase 4 |
+| J-12 | Set up the project with `create-next-app` in the `rich-product-grid/` subfolder, using `src/`. Replaces J-9 | A subfolder avoids the conflict with existing files that led to J-9, and gives a standard, working configuration | Setting up by hand in the repository root (J-9) | Adds ESLint, which the plan did not include. Tailwind and the sample files were also added, then removed (O-6) |
+| J-13 | Name the tile component `ProductCard` | Requested by the author when starting Phase 1 | `ProductTile`, the original name in the design | None |
+| J-14 | Use 4 desktop columns and batches of 8 (D-7 and D-8, replacing D-1 and D-3) | 4 columns were requested by the author. 8 is the smallest batch that fills complete rows at 4, 2 and 1 columns and still reaches row 2 on desktop | Keep batches of 6: rows would be incomplete and the banner could move. Batches of 4: the first batch has no row 2 on desktop | On desktop, the two 4-product categories show no banner |
 
 ## 2. Known limitations
 
-- **Batch size depends on the column count.** Batches of 6 complete every row at 1, 2 or 3 columns. A 4-column layout would need a different batch size.
+- **Batch size depends on the column count.** Batches of 8 complete every row at 1, 2 or 4 columns. A 3-column layout would need a different batch size.
 - **The catalogue must stay small.** A large one needs server-side pagination and filtering. Row placement would still work.
-- **The banner can end the list.** On desktop every category has two rows, so the banner comes last when a category is selected.
+- **The banner can end the list.** On desktop, electronics and women's clothing have two rows, so the banner comes last when one is selected.
+- **Small categories have no banner on desktop.** Men's clothing and Jewelry fill only one row of 4, so row 2 does not exist (D-5).
 - **Scroll depth is not saved.** Reloading or changing category returns to the first batch.
-- **Tall screens may load more than 6 products at once.** If the end of the first batch is already within 200px of the viewport, the next batch loads without scrolling.
+- **Tall screens may load more than 8 products at once.** If the end of the first batch is already within 200px of the viewport, the next batch loads without scrolling.
 - **The empty state needs simulated data.** No current category is empty.
 
 ## 3. Validation results
@@ -48,7 +52,35 @@ Checked against the live API with Node 24.21.0. The build checks used a throwawa
 | V-5 | Next.js 16.5.3, React 19.3.1 and TypeScript 7.1.2 together | A minimal app builds and type checks |
 | V-6 | Node running a TypeScript test without a test library | The test passes. The Next.js build first **failed** with error TS5097 because the test imports a `.ts` path. Turning on `allowImportingTsExtensions` fixed it (J-10) |
 
-### Phases 1 to 4
+### Phase 1, 2026-12-28
+
+Browser checks used Chromium against the development server and the live API, except where a response was simulated.
+
+| ID | Check | Result |
+| -- | ----- | ------ |
+| V-7 | `npm run build`, `npm run typecheck`, `npm run lint` | All exit with code 0 |
+| V-8 | Column count by width | 1 at 375 and 639px, 2 at 640 and 1023px, 3 at 1024 and 1440px |
+| V-9 | Horizontal scroll | None at any of those widths |
+| V-10 | Tile content | 20 unique tiles, each with a loaded image, title, price, rating and button |
+| V-11 | Pressing Add to Cart | Nothing changes on the page |
+| V-12 | Empty body, malformed data, status 500 and network failure (simulated) | Each shows the error message, without a crash |
+| V-13 | Browser console during normal use | No errors or warnings |
+| V-14 | Image box ratio at 375, 800 and 1280px | First **failed** in a visual check: tall images stretched their boxes. After the fix, every box is 4:3 before and after images load |
+
+### Change request 01, 2026-12-28
+
+This replaces the desktop result in V-8. Checked in Chromium against the development server and the live API.
+
+| ID | Check | Result |
+| -- | ----- | ------ |
+| V-15 | Column count by width | 1 at 375 and 639px, 2 at 640 and 1023px, 4 at 1024 and 1440px |
+| V-16 | Layout at those widths | No horizontal scroll or clipped tiles, and all 20 products present. The narrowest desktop tile is 232px, at 1024px |
+| V-17 | Build, type check and lint | All exit with code 0 |
+| V-18 | Browser console | No errors or warnings |
+
+Batches of 8 and the banner position are not built yet. Phases 2 and 3 will check them.
+
+### Phases 2 to 4
 
 Not started. Add a dated section for each phase, with the result of every verification step in the plan.
 
@@ -58,6 +90,7 @@ Not started. Add a dated section for each phase, with the result of every verifi
 | ---- | ----- | ---------- |
 | 2026-12-28 | The placement test would have broken the production build (V-6) | Compiler setting added to Phase 1 |
 | 2026-12-28 | The Next.js default `tsconfig.json` turns strict checking off | `strict: true` made a constraint for every phase |
+| 2026-12-28 | Tall images stretched their boxes, so tiles in a row did not line up (V-14) | `min-height: 0` added to the image box |
 
 ## 5. Open issues
 
@@ -68,3 +101,4 @@ Not started. Add a dated section for each phase, with the result of every verifi
 | O-3 | The assignment PDF is in the project folder but not in Git | Decide whether it should be in the shared repository | Needs the author |
 | O-4 | Cloudflare may block some automated API requests | Browser fetching reduces the risk, and the error state with Retry covers it | Monitor during testing |
 | O-5 | URL updates, the scroll observer and reading `--columns` have not been tried in a browser | Covered by Phase 2 and Phase 3 verification | Open |
+| O-6 | The scaffold installed Tailwind, but J-8 chose CSS Modules | Tailwind removed on 2026-12-28, as approved by the author. J-8 stands | Closed |

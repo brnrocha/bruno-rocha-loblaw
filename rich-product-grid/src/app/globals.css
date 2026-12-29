@@ -1,0 +1,46 @@
+:root {
+  --columns: 1;
+  --foreground: #1c2430;
+  --muted: #566173;
+  --surface: #f6f7f9;
+  --border: #c3cad6;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+}
+
+/* The only place breakpoints are defined. */
+@media (min-width: 640px) {
+  :root {
+    --columns: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --columns: 4;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--foreground);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+}
