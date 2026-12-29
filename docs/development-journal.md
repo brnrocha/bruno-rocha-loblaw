@@ -2,7 +2,7 @@
 
 A record of what was decided, why, what was checked and what is still open. Related documents: [Requirements](Requirements.md), [Solution Design](Solution-Design.md), [Implementation Plan](implementation-plan.md).
 
-**Current status (2026-12-28):** All four phases complete, including [change request 01](change-request-01.md) (4 desktop columns). Phase 4 is waiting for approval, and the demonstration has not been rehearsed.
+**Current status (2026-12-28):** All four phases complete, including [change request 01](change-request-01.md) (4 desktop columns). The work is approved and merged into `main`. The demonstration has not been rehearsed.
 
 **Keeping it current:** update this file at the end of each phase. Record only results that were observed, including failures. If a decision changes, add a new entry that names the one it replaces.
 
